@@ -1,0 +1,298 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(merchantId) {
+      return isSignedIn() && request.auth.uid == merchantId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email == 'priyanshucreative.o@gmail.com' &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidMerchantProfile(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 80 &&
+             data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 120 &&
+             data.platform in ['SHOPIFY', 'WOOCOMMERCE', 'CUSTOM'] &&
+             data.planTier in ['TRIAL', 'STARTER', 'GROWTH', 'ENTERPRISE'] &&
+             data.billingCycle in ['MONTHLY', 'YEARLY'] &&
+             data.subscriptionStatus in ['TRIALING', 'ACTIVE', 'CANCELLED'] &&
+             data.codConversionIncentivePct is int && data.codConversionIncentivePct >= 0 && data.codConversionIncentivePct <= 25 &&
+             data.monthlyOrderQuota is int && data.monthlyOrderQuota >= 50 && data.monthlyOrderQuota <= 1000000 &&
+             data.monthlyOrdersUsed is int && data.monthlyOrdersUsed >= 0 && data.monthlyOrdersUsed <= 1000000 &&
+             data.avgRtoCostInr is int && data.avgRtoCostInr >= 10 && data.avgRtoCostInr <= 50000 &&
+             data.whatsappSandboxEnabled is bool &&
+             data.emailAlertsEnabled is bool &&
+             (!('shopifyDomain' in data) || (data.shopifyDomain is string && data.shopifyDomain.size() <= 120)) &&
+             (!('wooStoreUrl' in data) || (data.wooStoreUrl is string && data.wooStoreUrl.size() <= 160));
+    }
+
+    function isValidOrder(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 40 &&
+             data.sourceChannel in ['CSV', 'SHOPIFY_SANDBOX', 'WOOCOMMERCE_SANDBOX', 'MANUAL'] &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() >= 4 && data.customerPhone.size() <= 24 &&
+             data.customerEmail is string && data.customerEmail.size() <= 120 &&
+             data.shippingAddress is string && data.shippingAddress.size() >= 2 && data.shippingAddress.size() <= 300 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.pincode is string && data.pincode.size() >= 3 && data.pincode.size() <= 16 &&
+             data.country is string && data.country.size() >= 2 && data.country.size() <= 40 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.productCategory in ['FASHION', 'BEAUTY', 'ELECTRONICS', 'HOME', 'OTHER'] &&
+             data.orderValueInr is number && data.orderValueInr >= 0 && data.orderValueInr <= 10000000 &&
+             data.paymentMethod in ['COD', 'PREPAID'] &&
+             data.orderStatus in ['PENDING_VERIFICATION', 'CONFIRMED', 'PREPAID_CONVERTED', 'SHIPPED', 'DELIVERED', 'RTO_RETURNED', 'CANCELLED'] &&
+             data.verificationStatus in ['UNVERIFIED', 'LINK_SENT', 'VERIFIED_BY_CUSTOMER', 'OPTED_OUT', 'EXPIRED'] &&
+             data.addressQualityStatus in ['VALID', 'NEEDS_CORRECTION', 'INVALID_PINCODE'] &&
+             data.riskScore is int && data.riskScore >= 0 && data.riskScore <= 100 &&
+             data.riskCategory in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.confidenceLevel in ['HIGH', 'MODERATE', 'INSUFFICIENT_DATA'] &&
+             data.riskReasons is list && data.riskReasons.size() <= 10 && (data.riskReasons.size() == 0 || data.riskReasons[0] is string) &&
+             data.suggestedAction is string && data.suggestedAction.size() <= 240 &&
+             data.duplicateCount is int && data.duplicateCount >= 0 && data.duplicateCount <= 1000 &&
+             data.priorDeliverySuccessCount is int && data.priorDeliverySuccessCount >= 0 && data.priorDeliverySuccessCount <= 10000 &&
+             data.priorRtoCount is int && data.priorRtoCount >= 0 && data.priorRtoCount <= 10000 &&
+             (!('aiExecutiveNote' in data) || (data.aiExecutiveNote is string && data.aiExecutiveNote.size() <= 2000)) &&
+             (!('prepaidPaymentLinkId' in data) || (data.prepaidPaymentLinkId is string && data.prepaidPaymentLinkId.size() <= 100));
+    }
+
+    function isValidAuditLog(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorEmail is string && data.actorEmail.size() <= 120 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+             data.targetId is string && data.targetId.size() <= 128 &&
+             data.details is string && data.details.size() <= 500;
+    }
+
+    function isValidInvoice(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.planTier in ['TRIAL', 'STARTER', 'GROWTH', 'ENTERPRISE'] &&
+             data.billingCycle in ['MONTHLY', 'YEARLY'] &&
+             data.amountInr is int && data.amountInr >= 0 && data.amountInr <= 1000000 &&
+             data.status in ['PAID_SANDBOX', 'TRIAL', 'CANCELLED'] &&
+             data.paymentRef is string && data.paymentRef.size() >= 2 && data.paymentRef.size() <= 100;
+    }
+
+    function isValidTicket(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120 &&
+             data.category in ['BILLING', 'INTEGRATION', 'RISK_ENGINE', 'GENERAL'] &&
+             data.message is string && data.message.size() >= 5 && data.message.size() <= 1000 &&
+             data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED'];
+    }
+
+    match /merchants/{merchantId} {
+      allow get: if isValidId(merchantId) && isOwner(merchantId);
+      allow list: if false;
+
+      allow create: if isOwner(merchantId) &&
+                       isValidId(merchantId) &&
+                       incoming().merchantId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'merchantId', 'storeName', 'ownerEmail', 'platform', 'planTier',
+                         'billingCycle', 'subscriptionStatus', 'codConversionIncentivePct',
+                         'monthlyOrderQuota', 'monthlyOrdersUsed', 'avgRtoCostInr',
+                         'whatsappSandboxEnabled', 'emailAlertsEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'merchantId', 'storeName', 'ownerEmail', 'platform', 'planTier',
+                         'billingCycle', 'subscriptionStatus', 'codConversionIncentivePct',
+                         'monthlyOrderQuota', 'monthlyOrdersUsed', 'avgRtoCostInr',
+                         'shopifyDomain', 'wooStoreUrl', 'whatsappSandboxEnabled',
+                         'emailAlertsEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidMerchantProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(merchantId) &&
+                       isValidMerchantProfile(incoming()) &&
+                       isOwner(merchantId) &&
+                       incoming().merchantId == existing().merchantId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'storeName', 'platform', 'codConversionIncentivePct', 'avgRtoCostInr',
+                           'shopifyDomain', 'wooStoreUrl', 'whatsappSandboxEnabled',
+                           'emailAlertsEnabled', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'planTier', 'billingCycle', 'subscriptionStatus', 'monthlyOrderQuota', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'monthlyOrdersUsed', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isValidId(merchantId) && isOwner(merchantId);
+
+      match /orders/{orderId} {
+        allow get: if isValidId(merchantId) && isValidId(orderId) && isOwner(merchantId);
+        allow list: if isValidId(merchantId) && isOwner(merchantId);
+
+        allow create: if isOwner(merchantId) &&
+                         isValidId(merchantId) &&
+                         isValidId(orderId) &&
+                         incoming().merchantId == merchantId &&
+                         incoming().keys().hasAll([
+                           'merchantId', 'orderNumber', 'sourceChannel', 'customerName', 'customerPhone',
+                           'customerEmail', 'shippingAddress', 'city', 'state', 'pincode', 'country',
+                           'productName', 'productCategory', 'orderValueInr', 'paymentMethod',
+                           'orderStatus', 'verificationStatus', 'addressQualityStatus', 'riskScore',
+                           'riskCategory', 'confidenceLevel', 'riskReasons', 'suggestedAction',
+                           'duplicateCount', 'priorDeliverySuccessCount', 'priorRtoCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'merchantId', 'orderNumber', 'sourceChannel', 'customerName', 'customerPhone',
+                           'customerEmail', 'shippingAddress', 'city', 'state', 'pincode', 'country',
+                           'productName', 'productCategory', 'orderValueInr', 'paymentMethod',
+                           'orderStatus', 'verificationStatus', 'addressQualityStatus', 'riskScore',
+                           'riskCategory', 'confidenceLevel', 'riskReasons', 'suggestedAction',
+                           'aiExecutiveNote', 'duplicateCount', 'priorDeliverySuccessCount',
+                           'priorRtoCount', 'prepaidPaymentLinkId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidOrder(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(merchantId) &&
+                         isValidId(orderId) &&
+                         isValidOrder(incoming()) &&
+                         isOwner(merchantId) &&
+                         incoming().merchantId == existing().merchantId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (!(existing().orderStatus in ['DELIVERED', 'RTO_RETURNED', 'CANCELLED']) || isAdmin()) &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'verificationStatus', 'orderStatus', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'shippingAddress', 'city', 'state', 'pincode', 'addressQualityStatus',
+                             'riskScore', 'riskCategory', 'confidenceLevel', 'riskReasons',
+                             'suggestedAction', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'paymentMethod', 'orderStatus', 'prepaidPaymentLinkId',
+                             'riskScore', 'riskCategory', 'confidenceLevel', 'riskReasons',
+                             'suggestedAction', 'updatedAt'
+                           ]) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'orderStatus', 'aiExecutiveNote', 'riskScore', 'riskCategory',
+                             'confidenceLevel', 'riskReasons', 'suggestedAction', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isValidId(merchantId) && isValidId(orderId) && isOwner(merchantId);
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isValidId(merchantId) && isValidId(logId) && isOwner(merchantId);
+        allow list: if isValidId(merchantId) && isOwner(merchantId);
+
+        allow create: if isOwner(merchantId) &&
+                         isValidId(merchantId) &&
+                         isValidId(logId) &&
+                         incoming().merchantId == merchantId &&
+                         incoming().actorUid == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'merchantId', 'actorUid', 'actorEmail', 'action', 'targetId', 'details', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'merchantId', 'actorUid', 'actorEmail', 'action', 'targetId', 'details', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidAuditLog(incoming());
+
+        allow update, delete: if false;
+      }
+
+      match /invoices/{invoiceId} {
+        allow get: if isValidId(merchantId) && isValidId(invoiceId) && isOwner(merchantId);
+        allow list: if isValidId(merchantId) && isOwner(merchantId);
+
+        allow create: if isOwner(merchantId) &&
+                         isValidId(merchantId) &&
+                         isValidId(invoiceId) &&
+                         incoming().merchantId == merchantId &&
+                         incoming().keys().hasAll([
+                           'merchantId', 'planTier', 'billingCycle', 'amountInr', 'status', 'paymentRef', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'merchantId', 'planTier', 'billingCycle', 'amountInr', 'status', 'paymentRef', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidInvoice(incoming());
+
+        allow update, delete: if false;
+      }
+
+      match /tickets/{ticketId} {
+        allow get: if isValidId(merchantId) && isValidId(ticketId) && isOwner(merchantId);
+        allow list: if isValidId(merchantId) && isOwner(merchantId);
+
+        allow create: if isOwner(merchantId) &&
+                         isValidId(merchantId) &&
+                         isValidId(ticketId) &&
+                         incoming().merchantId == merchantId &&
+                         incoming().status == 'OPEN' &&
+                         incoming().keys().hasAll([
+                           'merchantId', 'subject', 'category', 'message', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'merchantId', 'subject', 'category', 'message', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidTicket(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(merchantId) &&
+                         isValidId(ticketId) &&
+                         isValidTicket(incoming()) &&
+                         (isOwner(merchantId) || isAdmin()) &&
+                         incoming().merchantId == existing().merchantId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (existing().status != 'RESOLVED' || isAdmin()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if isValidId(merchantId) && isOwner(merchantId);
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "rto-shield-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Reduce Returns. Protect Profits. Multi-tenant e-commerce RTO risk scoring, COD verification, and analytics across Android & iOS.",
+  "main": "web/index.html",
+  "scripts": {
+    "start": "npx serve web -p 3000",
+    "test:rules": "node --test firestore.test.js",
+    "test": "npm run test:rules",
+    "deploy": "npx firebase-tools deploy"
+  },
+  "keywords": [
+    "rto-shield",
+    "ecommerce",
+    "risk-scoring",
+    "cod-verification",
+    "gemini-ai",
+    "pwa",
+    "android",
+    "ios"
+  ],
+  "author": "Priyanshu",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase-tools": "^13.31.0",
+    "serve": "^14.2.4"
+  }
+}

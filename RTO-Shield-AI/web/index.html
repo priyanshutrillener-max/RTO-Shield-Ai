@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080D18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RTO Shield AI">
+  <title>RTO Shield AI — Reduce Returns. Protect Profits.</title>
+  
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: '#080D18',
+            charcoal: '#111827',
+            charcoalElevated: '#1A2234',
+            charcoalBorder: '#26324A',
+            electricBlue: '#0A5CFF',
+            electricBlueContainer: '#0E2C66',
+            cyanAccent: '#17D9FF',
+            cyanContainer: '#0B3548',
+            riskGreen: '#10B981',
+            riskGreenBg: '#064E3B',
+            riskAmber: '#F59E0B',
+            riskAmberBg: '#451A03',
+            riskRed: '#EF4444',
+            riskRedBg: '#450A0A'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #080D18;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #26324A;
+      border-radius: 4px;
+    }
+    .bottom-nav-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-navy text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyanAccent selection:text-navy">
+
+  <!-- AUTH SCREEN (Shown if not logged in) -->
+  <div id="authScreen" class="hidden min-h-screen flex-col items-center justify-start p-4 md:p-8 max-w-xl mx-auto w-full">
+    <div class="w-full bg-charcoal border border-charcoalBorder rounded-2xl overflow-hidden shadow-2xl mb-6">
+      <div class="h-44 bg-gradient-to-br from-electricBlueContainer to-charcoal relative flex items-center justify-center p-6 text-center">
+        <img src="./hero-shield.jpg" alt="RTO Shield Hero" class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity">
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyanContainer/80 border border-cyanAccent/30 text-cyanAccent text-xs font-semibold uppercase tracking-wider mb-2">
+            Multi-Tenant Enterprise SaaS
+          </div>
+          <h1 class="font-display text-2xl md:text-3xl font-extrabold text-white tracking-tight">RTO Shield AI</h1>
+          <p class="text-xs md:text-sm text-slate-300 mt-1">Reduce Returns. Protect Profits. Zero-trust explainable COD risk engine.</p>
+        </div>
+      </div>
+      
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-center gap-2 border-b border-charcoalBorder pb-4 text-xs font-medium">
+          <button id="authTabFeatures" class="px-3 py-1.5 rounded-lg bg-electricBlueContainer text-cyanAccent font-semibold transition">Features</button>
+          <button id="authTabHow" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">How It Works</button>
+          <button id="authTabPricing" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">Pricing (INR)</button>
+        </div>
+
+        <div id="authContentFeatures" class="space-y-3 text-xs">
+          <div class="p-3 bg-charcoalElevated rounded-xl border border-charcoalBorder/60 flex items-start gap-3">
+            <span class="text-cyanAccent text-lg">🛡️</span>
+            <div>
+              <p class="font-semibold text-slate-200">Explainable Scoring (0-100)</p>
+              <p class="text-slate-400">Evaluates pincode hygiene, high-ticket COD exposure, duplicate velocity & confirmed delivery records.</p>
+            </div>
+          </div>
+          <div class="p-3 bg-charcoalElevated rounded-xl border border-charcoalBorder/60 flex items-start gap-3">
+            <span class="text-riskGreen text-lg">⚡</span>
+            <div>
+              <p class="font-semibold text-slate-200">COD-to-Prepaid Conversion</p>
+              <p class="text-slate-400">Offer automated 5% checkout incentives to convert volatile COD orders into guaranteed prepaid cashflow.</p>
+            </div>
+          </div>
+          <div class="p-3 bg-charcoalElevated rounded-xl border border-charcoalBorder/60 flex items-start gap-3">
+            <span class="text-riskAmber text-lg">✨</span>
+            <div>
+              <p class="font-semibold text-slate-200">Gemini 3.8 Flash Operations Brief</p>
+              <p class="text-slate-400">Zero-hallucination executive insights analyzing verified telemetry without inventing customer history.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="authContentHow" class="hidden space-y-3 text-xs">
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-cyanContainer text-cyanAccent flex items-center justify-center font-bold flex-shrink-0">1</span>
+            <p class="text-slate-300"><strong class="text-white">Ingest Orders:</strong> Connect Shopify, WooCommerce, or import CSV sheets instantly.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-cyanContainer text-cyanAccent flex items-center justify-center font-bold flex-shrink-0">2</span>
+            <p class="text-slate-300"><strong class="text-white">Explainable Risk Audit:</strong> Orders scored 0-100 with actionable courier hold recommendations.</p>
+          </div>
+          <div class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-cyanContainer text-cyanAccent flex items-center justify-center font-bold flex-shrink-0">3</span>
+            <p class="text-slate-300"><strong class="text-white">Verify or Convert:</strong> Dispatch automated WhatsApp verification or Razorpay discount links.</p>
+          </div>
+        </div>
+
+        <div id="authContentPricing" class="hidden space-y-2 text-xs">
+          <div class="p-3 bg-charcoalElevated border border-charcoalBorder rounded-xl flex justify-between items-center">
+            <div>
+              <p class="font-bold text-white">Starter Plan</p>
+              <p class="text-slate-400">500 orders/mo</p>
+            </div>
+            <p class="font-mono font-bold text-cyanAccent">₹999/mo</p>
+          </div>
+          <div class="p-3 bg-charcoalElevated border border-cyanAccent/40 rounded-xl flex justify-between items-center">
+            <div>
+              <span class="text-[10px] bg-cyanContainer text-cyanAccent px-1.5 py-0.5 rounded font-semibold">POPULAR</span>
+              <p class="font-bold text-white mt-1">Growth Plan</p>
+              <p class="text-slate-400">2,500 orders/mo</p>
+            </div>
+            <p class="font-mono font-bold text-cyanAccent">₹2,499/mo</p>
+          </div>
+          <div class="p-3 bg-charcoalElevated border border-charcoalBorder rounded-xl flex justify-between items-center">
+            <div>
+              <p class="font-bold text-white">Enterprise Plan</p>
+              <p class="text-slate-400">10,000 orders/mo</p>
+            </div>
+            <p class="font-mono font-bold text-cyanAccent">₹4,999/mo</p>
+          </div>
+        </div>
+
+        <div class="pt-4 space-y-2">
+          <button id="btnSignInGoogle" class="w-full py-3 px-4 bg-electricBlue hover:bg-blue-600 active:scale-[0.98] transition font-semibold rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg shadow-electricBlue/20">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/></svg>
+            Sign in with Google
+          </button>
+          <button id="btnLaunchSandbox" class="w-full py-2.5 px-4 bg-charcoalElevated hover:bg-charcoalBorder/80 border border-charcoalBorder transition font-medium rounded-xl text-xs text-slate-300 flex items-center justify-center gap-2">
+            🚀 Launch Instant Sandbox Demo
+          </button>
+        </div>
+
+        <p class="text-[10px] text-center text-slate-400 pt-2">
+          By continuing, you agree to our <a href="#" id="linkPrivacy" class="text-cyanAccent underline">Privacy Policy</a> & <a href="#" id="linkTerms" class="text-cyanAccent underline">Terms of Service</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appContainer" class="flex-1 flex flex-col w-full max-w-7xl mx-auto pb-20 md:pb-6">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-40 bg-navy/90 backdrop-blur-md border-b border-charcoalBorder px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-electricBlue to-cyanAccent p-0.5 flex-shrink-0 shadow-md shadow-electricBlue/20">
+          <div class="w-full h-full bg-navy rounded-[10px] flex items-center justify-center font-bold text-cyanAccent text-base font-display">
+            🛡️
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="headerStoreName" class="font-display font-bold text-sm md:text-base text-white tracking-tight leading-tight">Vastra D2C Studio</h1>
+            <span id="headerPlanBadge" class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-cyanContainer text-cyanAccent border border-cyanAccent/30">Growth Plan</span>
+          </div>
+          <p id="headerSubtitle" class="text-[11px] text-slate-400">Tenant: <span class="font-mono text-slate-300">mch_7f8a9e</span> • Shopify Sandbox</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <button id="btnSyncShopifyQuick" title="Quick Sync Sandbox" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-xs text-slate-300 transition">
+          <span>🔄</span> Sync Shopify
+        </button>
+        <button id="btnSignOut" title="Sign Out" class="p-2 rounded-lg bg-charcoalElevated hover:bg-red-950/40 hover:text-riskRed border border-charcoalBorder text-slate-400 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation Rail (Hidden on mobile) -->
+    <div class="flex-1 flex flex-col md:flex-row">
+      <nav class="hidden md:flex flex-col w-56 border-r border-charcoalBorder p-4 gap-1.5 bg-navy/50 flex-shrink-0">
+        <button data-nav="overview" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-electricBlueContainer text-cyanAccent border border-cyanAccent/20 transition">
+          <span>📊</span> Overview
+        </button>
+        <button data-nav="orders" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-charcoalElevated transition">
+          <span>📦</span> Orders & Verification
+        </button>
+        <button data-nav="analytics" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-charcoalElevated transition">
+          <span>📈</span> Analytics & Reports
+        </button>
+        <button data-nav="hub" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-charcoalElevated transition">
+          <span>⚡</span> Hub & Billing
+        </button>
+        <button data-nav="security" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:bg-charcoalElevated transition">
+          <span>🔒</span> Security & Settings
+        </button>
+
+        <div class="mt-auto pt-4 border-t border-charcoalBorder/50">
+          <div class="p-3 bg-charcoalElevated/50 rounded-xl border border-charcoalBorder/40">
+            <p class="text-[11px] font-semibold text-slate-300">RTO Shield AI v1.0</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Android Native + iOS PWA</p>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Content Area -->
+      <main class="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar">
+
+        <!-- 1. OVERVIEW SCREEN -->
+        <section id="screenOverview" class="space-y-5">
+          <!-- Banner -->
+          <div class="bg-gradient-to-r from-electricBlueContainer/70 via-charcoal to-charcoal border border-electricBlue/30 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <span class="text-[10px] uppercase font-bold tracking-wider text-cyanAccent">Tenant Operations</span>
+              <h2 class="font-display text-lg md:text-xl font-bold text-white mt-0.5">Executive RTO Dashboard</h2>
+              <p class="text-xs text-slate-300 mt-1">Live COD risk containment, address hygiene telemetry, and revenue protection.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnLoadPilotData" class="px-3.5 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 active:scale-95 text-xs font-semibold text-white shadow-md shadow-electricBlue/30 transition flex items-center gap-1.5">
+                <span>⚡</span> Load Pilot Orders
+              </button>
+              <button id="btnImportCsvTop" class="px-3.5 py-2 rounded-xl bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+                <span>📁</span> Import CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Metric Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            <div class="bg-charcoal border border-charcoalBorder rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs">
+                <span>Total Orders</span>
+                <span>📦</span>
+              </div>
+              <p id="kpiTotalOrders" class="font-display text-2xl font-extrabold text-white mt-2">0</p>
+              <p id="kpiCodSplit" class="text-[11px] text-slate-400 mt-1">0 COD / 0 Prepaid</p>
+            </div>
+
+            <div class="bg-charcoal border border-charcoalBorder rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs">
+                <span>High-Risk Queue</span>
+                <span class="text-riskRed">⚠️</span>
+              </div>
+              <p id="kpiHighRiskOrders" class="font-display text-2xl font-extrabold text-riskRed mt-2">0</p>
+              <p id="kpiHighRiskSubtitle" class="text-[11px] text-riskRed/90 mt-1">Score >= 65</p>
+            </div>
+
+            <div class="bg-charcoal border border-charcoalBorder rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs">
+                <span>Est. RTO Exposure</span>
+                <span class="text-riskAmber">💰</span>
+              </div>
+              <p id="kpiExposureInr" class="font-display text-2xl font-extrabold text-white mt-2">₹0</p>
+              <p class="text-[11px] text-riskAmber mt-1">At ₹145/RTO cost</p>
+            </div>
+
+            <div class="bg-charcoal border border-charcoalBorder rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 text-xs">
+                <span>Protected Savings</span>
+                <span class="text-riskGreen">🛡️</span>
+              </div>
+              <p id="kpiProtectedSavings" class="font-display text-2xl font-extrabold text-riskGreen mt-2">₹0</p>
+              <p id="kpiConversionRate" class="text-[11px] text-cyanAccent mt-1">0% conversion rate</p>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Risk Histogram & Split -->
+            <div class="lg:col-span-2 bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-display font-semibold text-sm text-white">Order Risk & Conversion Distribution</h3>
+                <span class="text-[11px] text-slate-400 font-mono">0-100 Risk Band</span>
+              </div>
+              <div class="w-full h-44 relative mb-3">
+                <canvas id="riskChartCanvas" class="w-full h-full"></canvas>
+              </div>
+              <!-- Payment Split Bar -->
+              <div class="pt-2 border-t border-charcoalBorder/50 space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span id="labelSplitCod" class="text-riskAmber">COD: 0 (0%)</span>
+                  <span id="labelSplitPrepaid" class="text-cyanAccent">Prepaid: 0 (0%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden bg-charcoalElevated flex">
+                  <div id="barSplitCod" class="h-full bg-riskAmber transition-all duration-500" style="width: 50%"></div>
+                  <div id="barSplitPrepaid" class="h-full bg-cyanAccent transition-all duration-500" style="width: 50%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gemini AI Operations Brief -->
+            <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <div class="flex items-center gap-1.5 text-cyanAccent text-xs font-bold font-display uppercase tracking-wider">
+                    <span>✨</span> Gemini Operations Brief
+                  </div>
+                  <span class="text-[10px] text-slate-400 font-mono">gemini-3.8-flash</span>
+                </div>
+                <div id="aiBriefBox" class="text-xs text-slate-300 space-y-2 mt-3 min-h-[140px] leading-relaxed">
+                  <p class="text-slate-400 italic">Tap below to synthesize verified order telemetry into 3 crisp operational directives.</p>
+                </div>
+              </div>
+              <button id="btnGenerateAiBrief" class="mt-4 w-full py-2.5 rounded-xl bg-electricBlueContainer hover:bg-electricBlue border border-cyanAccent/30 text-cyanAccent hover:text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                <span>⚡</span> Synthesize AI Brief
+              </button>
+            </div>
+          </div>
+
+          <!-- High-Risk Verification Watchlist -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-sm text-white">High-Risk Priority Queue (Holds)</h3>
+              <button id="btnViewAllOrders" class="text-xs font-semibold text-cyanAccent hover:underline">View All Orders →</button>
+            </div>
+            <div id="highRiskList" class="space-y-2.5">
+              <!-- Rendered via JS -->
+              <p class="text-xs text-slate-400 py-3 text-center">No high risk orders pending. All orders clear or verified.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ORDERS SCREEN -->
+        <section id="screenOrders" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-white">Order Management & Verification</h2>
+              <p class="text-xs text-slate-400">Search, filter risk scores, correct postal errors, and convert COD to prepaid.</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="btnOpenAddOrderModal" class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition shadow">
+                <span>➕</span> Add Order
+              </button>
+              <button id="btnTriggerCsvImport" class="px-3 py-2 rounded-xl bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-xs font-semibold text-slate-200 transition">
+                Import CSV
+              </button>
+              <button id="btnTriggerCsvExport" class="px-3 py-2 rounded-xl bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-xs font-semibold text-slate-200 transition">
+                Export CSV
+              </button>
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="space-y-2.5">
+            <div class="relative">
+              <input type="text" id="orderSearchInput" placeholder="Search order #, customer name, pincode, product..." class="w-full bg-charcoal border border-charcoalBorder rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyanAccent transition pl-9">
+              <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs custom-scrollbar">
+              <button data-filter="ALL" class="order-filter-chip active px-3 py-1.5 rounded-lg bg-electricBlue text-white font-semibold flex-shrink-0 transition">All</button>
+              <button data-filter="HIGH_RISK" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">High Risk (>=65)</button>
+              <button data-filter="MEDIUM_RISK" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">Medium Risk</button>
+              <button data-filter="LOW_RISK" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">Low Risk</button>
+              <button data-filter="COD_ONLY" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">COD Only</button>
+              <button data-filter="UNVERIFIED" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">Unverified</button>
+              <button data-filter="ADDRESS_ISSUE" class="order-filter-chip px-3 py-1.5 rounded-lg bg-charcoalElevated text-slate-300 hover:text-white flex-shrink-0 transition">Address Fix Needed</button>
+            </div>
+          </div>
+
+          <!-- Orders List -->
+          <div id="ordersListContainer" class="space-y-2.5">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- 3. ANALYTICS SCREEN -->
+        <section id="screenAnalytics" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Analytics & Intelligence</h2>
+            <p class="text-xs text-slate-400">Product returns propensity, geographical risk concentration, and payment comparisons.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Category Breakdown -->
+            <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+              <h3 class="font-display font-semibold text-sm text-white">Product-Wise Risk Breakdown</h3>
+              <div id="categoryBreakdownContainer" class="space-y-3 text-xs">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- State-Wise concentration -->
+            <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+              <h3 class="font-display font-semibold text-sm text-white">Location Concentration (Top States)</h3>
+              <div id="stateBreakdownContainer" class="space-y-2.5 text-xs">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- COD vs Prepaid Deep Comparison -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-white">Payment Method Risk Comparison</h3>
+            <div class="grid grid-cols-2 gap-4 text-xs">
+              <div class="p-3.5 bg-charcoalElevated rounded-xl border border-charcoalBorder/50">
+                <span class="text-riskAmber font-bold uppercase tracking-wider text-[10px]">Cash On Delivery</span>
+                <p id="analyticsCodCount" class="font-display text-xl font-bold text-white mt-1">0 Orders</p>
+                <p id="analyticsCodMeanRisk" class="text-slate-300 mt-1">Mean Risk: <strong class="text-white">0/100</strong></p>
+                <p id="analyticsCodGmv" class="text-slate-400 mt-0.5">GMV: ₹0</p>
+              </div>
+              <div class="p-3.5 bg-charcoalElevated rounded-xl border border-charcoalBorder/50">
+                <span class="text-cyanAccent font-bold uppercase tracking-wider text-[10px]">Prepaid</span>
+                <p id="analyticsPrepaidCount" class="font-display text-xl font-bold text-white mt-1">0 Orders</p>
+                <p id="analyticsPrepaidMeanRisk" class="text-slate-300 mt-1">Mean Risk: <strong class="text-white">0/100</strong></p>
+                <p id="analyticsPrepaidGmv" class="text-slate-400 mt-0.5">Converted: 0</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. HUB & BILLING SCREEN -->
+        <section id="screenHub" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Connectors & Subscription Hub</h2>
+            <p class="text-xs text-slate-400">Sandbox store integrations, HMAC-SHA256 webhook testing, and billing invoices.</p>
+          </div>
+
+          <!-- Store Connectors -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-sm text-white">E-Commerce Store Connectors</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-riskAmberBg text-riskAmber border border-riskAmber/30">SANDBOX MODE</span>
+            </div>
+            <p class="text-xs text-slate-300">Simulate automatic live webhook ingestion from Shopify & WooCommerce test stores.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnSyncShopify" class="px-4 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                <span>🛍️</span> Sync Shopify Sandbox (2 Orders)
+              </button>
+              <button id="btnSyncWoo" class="px-4 py-2 rounded-xl bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+                <span>🛒</span> Sync WooCommerce Sandbox (1 Order)
+              </button>
+            </div>
+          </div>
+
+          <!-- HMAC Webhook Verifier -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-white">HMAC-SHA256 Webhook Verifier</h3>
+            <p class="text-xs text-slate-400">Validate cryptographic signature matching Razorpay / Shopify webhook payloads.</p>
+            <div class="space-y-2 text-xs">
+              <input type="text" id="webhookSecretInput" value="rzp_webhook_sandbox_secret" placeholder="Webhook Secret" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-slate-200 font-mono text-xs">
+              <textarea id="webhookPayloadInput" rows="2" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-slate-200 font-mono text-xs">{"event":"payment_link.paid","order":"ORD-1042"}</textarea>
+              <div class="flex gap-2">
+                <button id="btnVerifyWebhook" class="px-3.5 py-1.5 rounded-lg bg-electricBlue text-white font-semibold text-xs transition">Verify Signature</button>
+                <span id="webhookVerifyStatus" class="inline-flex items-center text-xs font-semibold px-2 py-1 rounded bg-charcoalElevated text-slate-400 font-mono">Not Tested</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subscription Plans -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-sm text-white">Subscription Plans & Quota</h3>
+              <div class="flex items-center gap-1 bg-charcoalElevated p-0.5 rounded-lg border border-charcoalBorder text-xs">
+                <button id="billingCycleMonthly" class="px-2.5 py-1 rounded-md bg-electricBlue text-white font-semibold transition">Monthly</button>
+                <button id="billingCycleYearly" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition">Yearly (-20%)</button>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 bg-charcoalElevated border border-charcoalBorder rounded-xl flex flex-col justify-between">
+                <div>
+                  <h4 class="font-bold text-sm text-white">Starter</h4>
+                  <p class="text-[11px] text-slate-400">500 orders/month</p>
+                  <p id="planPriceStarter" class="font-display text-lg font-bold text-cyanAccent mt-2">₹999<span class="text-xs text-slate-400">/mo</span></p>
+                </div>
+                <button data-plan="STARTER" class="btn-select-plan mt-3 w-full py-1.5 rounded-lg border border-charcoalBorder hover:bg-charcoalBorder text-xs font-semibold text-slate-200 transition">Switch</button>
+              </div>
+
+              <div class="p-3.5 bg-charcoalElevated border border-cyanAccent/50 rounded-xl flex flex-col justify-between relative shadow-lg shadow-cyanAccent/5">
+                <span class="absolute -top-2 right-3 text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-cyanAccent text-navy font-display">Active</span>
+                <div>
+                  <h4 class="font-bold text-sm text-white">Growth</h4>
+                  <p class="text-[11px] text-slate-400">2,500 orders/month</p>
+                  <p id="planPriceGrowth" class="font-display text-lg font-bold text-cyanAccent mt-2">₹2,499<span class="text-xs text-slate-400">/mo</span></p>
+                </div>
+                <button data-plan="GROWTH" class="btn-select-plan mt-3 w-full py-1.5 rounded-lg bg-electricBlue text-white text-xs font-semibold transition">Current Plan</button>
+              </div>
+
+              <div class="p-3.5 bg-charcoalElevated border border-charcoalBorder rounded-xl flex flex-col justify-between">
+                <div>
+                  <h4 class="font-bold text-sm text-white">Enterprise</h4>
+                  <p class="text-[11px] text-slate-400">10,000 orders/month</p>
+                  <p id="planPriceEnterprise" class="font-display text-lg font-bold text-cyanAccent mt-2">₹4,999<span class="text-xs text-slate-400">/mo</span></p>
+                </div>
+                <button data-plan="ENTERPRISE" class="btn-select-plan mt-3 w-full py-1.5 rounded-lg border border-charcoalBorder hover:bg-charcoalBorder text-xs font-semibold text-slate-200 transition">Switch</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Invoice Records -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-white">Razorpay Sandbox Invoices</h3>
+            <div id="invoiceListContainer" class="space-y-2 text-xs">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SECURITY & SETTINGS SCREEN -->
+        <section id="screenSecurity" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-white">Governance & Security Controls</h2>
+            <p class="text-xs text-slate-400">Workspace settings, support tickets, immutable audit logs, and data erasure workflows.</p>
+          </div>
+
+          <!-- Tenant Settings Form -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-white">Store & Algorithmic Parameters</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Store Name</label>
+                <input type="text" id="settingStoreName" value="Vastra D2C Studio" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Platform</label>
+                <select id="settingPlatform" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+                  <option value="SHOPIFY">Shopify</option>
+                  <option value="WOOCOMMERCE">WooCommerce</option>
+                  <option value="CUSTOM">Custom D2C</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">COD Conversion Discount (%)</label>
+                <input type="number" id="settingIncentive" min="0" max="25" value="5" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Average RTO Cost (₹)</label>
+                <input type="number" id="settingAvgRtoCost" min="10" max="50000" value="145" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+              </div>
+            </div>
+            <button id="btnSaveSettings" class="px-4 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-xs font-semibold text-white transition">
+              Save Settings
+            </button>
+          </div>
+
+          <!-- Support Tickets -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-white">Support & Integration Tickets</h3>
+            <div class="space-y-2 text-xs">
+              <input type="text" id="ticketSubjectInput" placeholder="Subject (e.g. Courier API setup)" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+              <textarea id="ticketMessageInput" rows="2" placeholder="Describe issue or custom integration request..." class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white"></textarea>
+              <button id="btnSubmitTicket" class="px-4 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-xs font-semibold text-white transition">Submit Ticket</button>
+            </div>
+            <div id="ticketsListContainer" class="space-y-2 pt-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Immutable Audit Logs -->
+          <div class="bg-charcoal border border-charcoalBorder rounded-2xl p-4 md:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-semibold text-sm text-white">Immutable Audit Logs</h3>
+              <span class="text-[10px] text-cyanAccent font-mono">Zero-Trust Logged</span>
+            </div>
+            <div id="auditLogsContainer" class="space-y-2 text-xs max-h-60 overflow-y-auto custom-scrollbar">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Danger Zone (Data Wiping) -->
+          <div class="bg-charcoal border border-riskRed/40 rounded-2xl p-4 md:p-5 space-y-3">
+            <h3 class="font-display font-semibold text-sm text-riskRed">Data Isolation & Erasure</h3>
+            <p class="text-xs text-slate-400">Purge all tenant order records per GDPR / DPDP compliance while maintaining immutable security audit log.</p>
+            <button id="btnWipeAllOrders" class="px-4 py-2 rounded-xl bg-riskRedBg hover:bg-red-900 border border-riskRed text-riskRed hover:text-white text-xs font-semibold transition">
+              Delete All Orders
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (iOS & Android) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-navy/95 backdrop-blur-md border-t border-charcoalBorder px-2 py-2 flex items-center justify-around bottom-nav-safe">
+      <button data-nav="overview" class="nav-btn-mobile flex flex-col items-center gap-1 p-1 text-cyanAccent font-semibold transition">
+        <span class="text-lg">📊</span>
+        <span class="text-[10px]">Overview</span>
+      </button>
+      <button data-nav="orders" class="nav-btn-mobile flex flex-col items-center gap-1 p-1 text-slate-400 transition">
+        <span class="text-lg">📦</span>
+        <span class="text-[10px]">Orders</span>
+      </button>
+      <button data-nav="analytics" class="nav-btn-mobile flex flex-col items-center gap-1 p-1 text-slate-400 transition">
+        <span class="text-lg">📈</span>
+        <span class="text-[10px]">Analytics</span>
+      </button>
+      <button data-nav="hub" class="nav-btn-mobile flex flex-col items-center gap-1 p-1 text-slate-400 transition">
+        <span class="text-lg">⚡</span>
+        <span class="text-[10px]">Hub</span>
+      </button>
+      <button data-nav="security" class="nav-btn-mobile flex flex-col items-center gap-1 p-1 text-slate-400 transition">
+        <span class="text-lg">🔒</span>
+        <span class="text-[10px]">Security</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ORDER DETAIL MODAL / DRAWER -->
+  <div id="orderDetailModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-charcoal border border-charcoalBorder rounded-t-3xl md:rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-in slide-in-from-bottom duration-200">
+      <div class="p-4 border-b border-charcoalBorder flex items-center justify-between">
+        <div>
+          <span id="detailOrderNumber" class="font-mono font-bold text-base text-white">ORD-0000</span>
+          <p id="detailCustomerSubtitle" class="text-xs text-slate-400">Customer Details</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnDeleteOrder" title="Delete Order" class="p-2 rounded-lg bg-charcoalElevated hover:bg-riskRed/20 text-slate-400 hover:text-riskRed transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+          <button id="btnCloseDetailModal" class="p-2 rounded-lg bg-charcoalElevated hover:bg-charcoalBorder text-slate-400 transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-4 text-xs">
+        <!-- Risk Gauge Meter -->
+        <div class="p-4 bg-charcoalElevated rounded-2xl border border-charcoalBorder/60 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Explainable Risk</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="detailRiskScore" class="font-display text-3xl font-extrabold text-riskRed">78</span>
+              <span class="text-slate-400">/ 100</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1.5">
+              <span id="detailRiskBadge" class="px-2 py-0.5 rounded font-bold text-[10px] bg-riskRedBg text-riskRed border border-riskRed/30">HIGH RISK</span>
+              <span id="detailConfidenceBadge" class="text-[10px] text-slate-400">High Confidence</span>
+            </div>
+          </div>
+          <div class="text-right max-w-[200px]">
+            <p class="font-semibold text-slate-200">Recommended Action:</p>
+            <p id="detailSuggestedAction" class="text-[11px] text-cyanAccent mt-0.5">Hold dispatch - Send WhatsApp COD confirmation</p>
+          </div>
+        </div>
+
+        <!-- Risk Factors List -->
+        <div class="space-y-1.5">
+          <p class="font-semibold text-slate-300">Scoring Drivers & Logic:</p>
+          <div id="detailRiskReasonsList" class="space-y-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Shipping & Address Quality -->
+        <div class="p-3.5 bg-charcoalElevated/60 rounded-xl border border-charcoalBorder space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-300">Delivery Address</span>
+            <button id="btnOpenCorrectAddressModal" class="text-cyanAccent hover:underline text-[11px] font-semibold">✏️ Correct & Re-Score</button>
+          </div>
+          <p id="detailAddressText" class="text-slate-200">Flat 402, Emerald Heights, Linking Road, Bandra West</p>
+          <p id="detailCityStatePin" class="text-slate-400">Mumbai, Maharashtra - 400050 (IN)</p>
+          <div class="flex items-center gap-2 pt-1">
+            <span id="detailAddressQualityBadge" class="text-[10px] px-2 py-0.5 rounded font-semibold bg-riskGreenBg text-riskGreen">Validated</span>
+            <span id="detailPostalZone" class="text-[10px] text-slate-400">Western Zone 2</span>
+          </div>
+        </div>
+
+        <!-- Actions: Verification & COD Conversion -->
+        <div class="space-y-2 pt-1">
+          <p class="font-semibold text-slate-300">Operational Actions:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnSendWhatsAppVerify" class="p-2.5 rounded-xl bg-charcoalElevated hover:bg-charcoalBorder border border-charcoalBorder text-slate-200 font-semibold text-left transition flex items-center gap-2">
+              <span>💬</span> Send WhatsApp Link
+            </button>
+            <button id="btnConvertCodPrepaid" class="p-2.5 rounded-xl bg-electricBlueContainer hover:bg-electricBlue border border-cyanAccent/30 text-cyanAccent hover:text-white font-semibold text-left transition flex items-center gap-2">
+              <span>⚡</span> Convert to Prepaid
+            </button>
+          </div>
+        </div>
+
+        <!-- Order Lifecycle Status Controls -->
+        <div class="p-3.5 bg-charcoalElevated/60 rounded-xl border border-charcoalBorder space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-300">Lifecycle Status:</span>
+            <span id="detailStatusPill" class="text-[10px] px-2.5 py-0.5 rounded-full font-bold bg-cyanContainer text-cyanAccent">PENDING_VERIFICATION</span>
+          </div>
+          <div id="statusControlButtons" class="grid grid-cols-4 gap-1.5 pt-1">
+            <button data-status="CONFIRMED" class="btn-update-status py-1.5 px-1 bg-charcoalElevated hover:bg-charcoalBorder rounded-lg font-semibold text-center text-[10px] transition">Confirm</button>
+            <button data-status="SHIPPED" class="btn-update-status py-1.5 px-1 bg-charcoalElevated hover:bg-charcoalBorder rounded-lg font-semibold text-center text-[10px] transition">Ship</button>
+            <button data-status="DELIVERED" class="btn-update-status py-1.5 px-1 bg-charcoalElevated hover:bg-riskGreen/30 text-riskGreen rounded-lg font-semibold text-center text-[10px] transition">Delivered</button>
+            <button data-status="RTO_RETURNED" class="btn-update-status py-1.5 px-1 bg-charcoalElevated hover:bg-riskRed/30 text-riskRed rounded-lg font-semibold text-center text-[10px] transition">Mark RTO</button>
+          </div>
+          <p id="terminalLockedNotice" class="hidden text-[10px] text-slate-400 italic">Terminal outcome locked per zero-trust compliance.</p>
+        </div>
+
+        <!-- AI Deep Order Audit -->
+        <div class="p-3.5 bg-charcoalElevated/60 rounded-xl border border-charcoalBorder space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-300">✨ Gemini Deep Order Audit</span>
+            <button id="btnRunDeepAudit" class="text-cyanAccent hover:underline text-[11px] font-semibold">Generate Audit</button>
+          </div>
+          <div id="deepAuditContent" class="space-y-1.5 text-slate-300 text-[11px]">
+            <p class="text-slate-400 italic">Generate 4-part risk drivers, verification script, and courier advisory.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD ORDER MODAL -->
+  <div id="addOrderModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-charcoalBorder rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-charcoalBorder pb-3">
+        <h3 class="font-display font-bold text-base text-white">Create & Score Manual Order</h3>
+        <button id="btnCloseAddOrderModal" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="addOrderForm" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Order # *</label>
+            <input type="text" id="addOrderNumber" required value="ORD-" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Customer Name *</label>
+            <input type="text" id="addCustomerName" required placeholder="Full Name" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Phone *</label>
+            <input type="text" id="addCustomerPhone" required value="+91" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Email</label>
+            <input type="email" id="addCustomerEmail" placeholder="buyer@example.com" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">Shipping Address *</label>
+          <input type="text" id="addShippingAddress" required placeholder="Flat / House, Building, Street Landmark" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">City *</label>
+            <input type="text" id="addCity" required placeholder="City" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">State *</label>
+            <input type="text" id="addState" required placeholder="State" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Pincode *</label>
+            <input type="text" id="addPincode" required placeholder="6 digits" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-slate-400 mb-1">Product Name *</label>
+            <input type="text" id="addProductName" required placeholder="Item description" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Value (₹) *</label>
+            <input type="number" id="addOrderValue" required min="1" value="1899" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-400 mb-1">Payment Method</label>
+            <select id="addPaymentMethod" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+              <option value="COD">Cash on Delivery (COD)</option>
+              <option value="PREPAID">Prepaid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Category</label>
+            <select id="addProductCategory" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+              <option value="FASHION">Fashion & Apparel</option>
+              <option value="BEAUTY">Beauty & Skincare</option>
+              <option value="ELECTRONICS">Electronics</option>
+              <option value="HOME">Home & Living</option>
+              <option value="OTHER">General Retail</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="addOrderError" class="hidden text-riskRed text-xs font-semibold"></div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelAddOrder" class="px-4 py-2 rounded-xl bg-charcoalElevated text-slate-300 font-semibold hover:bg-charcoalBorder transition">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-white font-semibold transition">Score & Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CORRECT ADDRESS MODAL -->
+  <div id="correctAddressModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-charcoalBorder rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl text-xs">
+      <h3 class="font-display font-bold text-base text-white">Correct Delivery Address</h3>
+      <p class="text-slate-400">Re-runs postal validation and explainable risk engine immediately.</p>
+      
+      <div>
+        <label class="block text-slate-400 mb-1">Address / Landmark</label>
+        <input type="text" id="editAddressField" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-slate-400 mb-1">City</label>
+          <input type="text" id="editCityField" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">State</label>
+          <input type="text" id="editStateField" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Pincode</label>
+          <input type="text" id="editPincodeField" class="w-full bg-charcoalElevated border border-charcoalBorder rounded-lg px-3 py-2 text-white font-mono">
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end gap-2">
+        <button id="btnCancelEditAddress" class="px-4 py-2 rounded-xl bg-charcoalElevated text-slate-300 font-semibold transition">Cancel</button>
+        <button id="btnSaveEditAddress" class="px-5 py-2 rounded-xl bg-electricBlue hover:bg-blue-600 text-white font-semibold transition">Validate & Re-Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL MODAL -->
+  <div id="legalModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-charcoal border border-charcoalBorder rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl text-xs">
+      <h3 id="legalModalTitle" class="font-display font-bold text-base text-white">Privacy Policy</h3>
+      <div id="legalModalBody" class="text-slate-300 space-y-2 leading-relaxed"></div>
+      <div class="pt-2 flex justify-end">
+        <button id="btnCloseLegalModal" class="px-4 py-2 rounded-xl bg-electricBlue text-white font-semibold transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-20 md:bottom-6 right-4 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-charcoalElevated border border-cyanAccent/40 text-xs font-semibold text-white shadow-2xl flex items-center gap-2 animate-in fade-in duration-200">
+    <span id="toastIcon">🛡️</span>
+    <span id="toastMessage">Action completed successfully.</span>
+  </div>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration error:', err));
+      });
+    }
+  </script>
+
+  <!-- Modular Application Logic -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

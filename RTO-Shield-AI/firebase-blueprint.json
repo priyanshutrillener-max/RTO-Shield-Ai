@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "MerchantProfile": {
+      "title": "MerchantProfile",
+      "description": "Isolated multi-tenant merchant workspace profile, subscription plan, and integration settings.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string", "description": "Firebase Auth UID of the merchant owner." },
+        "storeName": { "type": "string", "description": "Display name of the merchant store." },
+        "ownerEmail": { "type": "string", "description": "Verified merchant owner email." },
+        "platform": { "type": "string", "enum": ["SHOPIFY", "WOOCOMMERCE", "CUSTOM"] },
+        "planTier": { "type": "string", "enum": ["TRIAL", "STARTER", "GROWTH", "ENTERPRISE"] },
+        "billingCycle": { "type": "string", "enum": ["MONTHLY", "YEARLY"] },
+        "subscriptionStatus": { "type": "string", "enum": ["TRIALING", "ACTIVE", "CANCELLED"] },
+        "codConversionIncentivePct": { "type": "integer", "description": "Configured COD-to-prepaid discount percentage (0-25)." },
+        "monthlyOrderQuota": { "type": "integer", "description": "Plan monthly order scoring quota." },
+        "monthlyOrdersUsed": { "type": "integer", "description": "Orders scored in the current billing period." },
+        "avgRtoCostInr": { "type": "integer", "description": "Average forward + reverse logistics loss per RTO in INR." },
+        "shopifyDomain": { "type": "string", "description": "Optional connected Shopify sandbox domain." },
+        "wooStoreUrl": { "type": "string", "description": "Optional connected WooCommerce sandbox URL." },
+        "whatsappSandboxEnabled": { "type": "boolean" },
+        "emailAlertsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "merchantId", "storeName", "ownerEmail", "platform", "planTier", "billingCycle",
+        "subscriptionStatus", "codConversionIncentivePct", "monthlyOrderQuota", "monthlyOrdersUsed",
+        "avgRtoCostInr", "whatsappSandboxEnabled", "emailAlertsEnabled", "createdAt", "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Merchant-isolated e-commerce order with explainable RTO risk score, verification state, and address quality.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string", "description": "Owner merchant UID." },
+        "orderNumber": { "type": "string" },
+        "sourceChannel": { "type": "string", "enum": ["CSV", "SHOPIFY_SANDBOX", "WOOCOMMERCE_SANDBOX", "MANUAL"] },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "customerEmail": { "type": "string" },
+        "shippingAddress": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "pincode": { "type": "string" },
+        "country": { "type": "string" },
+        "productName": { "type": "string" },
+        "productCategory": { "type": "string", "enum": ["FASHION", "BEAUTY", "ELECTRONICS", "HOME", "OTHER"] },
+        "orderValueInr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["COD", "PREPAID"] },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["PENDING_VERIFICATION", "CONFIRMED", "PREPAID_CONVERTED", "SHIPPED", "DELIVERED", "RTO_RETURNED", "CANCELLED"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["UNVERIFIED", "LINK_SENT", "VERIFIED_BY_CUSTOMER", "OPTED_OUT", "EXPIRED"]
+        },
+        "addressQualityStatus": { "type": "string", "enum": ["VALID", "NEEDS_CORRECTION", "INVALID_PINCODE"] },
+        "riskScore": { "type": "integer" },
+        "riskCategory": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"] },
+        "confidenceLevel": { "type": "string", "enum": ["HIGH", "MODERATE", "INSUFFICIENT_DATA"] },
+        "riskReasons": { "type": "array", "description": "Bounded list (<=10) of transparent rule explanations." },
+        "suggestedAction": { "type": "string" },
+        "aiExecutiveNote": { "type": "string" },
+        "duplicateCount": { "type": "integer" },
+        "priorDeliverySuccessCount": { "type": "integer" },
+        "priorRtoCount": { "type": "integer" },
+        "prepaidPaymentLinkId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "merchantId", "orderNumber", "sourceChannel", "customerName", "customerPhone", "customerEmail",
+        "shippingAddress", "city", "state", "pincode", "country", "productName", "productCategory",
+        "orderValueInr", "paymentMethod", "orderStatus", "verificationStatus", "addressQualityStatus",
+        "riskScore", "riskCategory", "confidenceLevel", "riskReasons", "suggestedAction",
+        "duplicateCount", "priorDeliverySuccessCount", "priorRtoCount", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable tenant-scoped security and operational audit trail.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantId", "actorUid", "actorEmail", "action", "targetId", "details", "createdAt"]
+    },
+    "SubscriptionInvoice": {
+      "title": "SubscriptionInvoice",
+      "description": "Tenant-scoped subscription invoice record.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string" },
+        "planTier": { "type": "string", "enum": ["TRIAL", "STARTER", "GROWTH", "ENTERPRISE"] },
+        "billingCycle": { "type": "string", "enum": ["MONTHLY", "YEARLY"] },
+        "amountInr": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PAID_SANDBOX", "TRIAL", "CANCELLED"] },
+        "paymentRef": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantId", "planTier", "billingCycle", "amountInr", "status", "paymentRef", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Tenant-scoped support request.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string" },
+        "subject": { "type": "string" },
+        "category": { "type": "string", "enum": ["BILLING", "INTEGRATION", "RISK_ENGINE", "GENERAL"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantId", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/merchants/{merchantId}": {
+      "schema": { "$ref": "#/entities/MerchantProfile" },
+      "description": "Merchant workspace configuration, subscription plan, and usage counters."
+    },
+    "/merchants/{merchantId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Merchant-isolated e-commerce orders and explainable RTO risk scores."
+    },
+    "/merchants/{merchantId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only operational and security audit trail per merchant."
+    },
+    "/merchants/{merchantId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/SubscriptionInvoice" },
+      "description": "Subscription invoice history per merchant."
+    },
+    "/merchants/{merchantId}/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Support tickets submitted by a merchant."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+﻿<resources>
+    <string name="app_name">RTO Shield AI</string>
+    <string name="app_tagline">Reduce Returns. Protect Profits.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_hub">Hub &amp; Billing</string>
+    <string name="nav_governance">Security</string>
+    <string name="error_generic">Unable to complete operation. Please try again.</string>
+    <string name="default_web_client_id" translatable="false">879499387735-o5nnjac4mebbievnhhir9lg1hqsofcb0.apps.googleusercontent.com</string>
+</resources>
